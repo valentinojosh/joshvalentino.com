@@ -7,15 +7,15 @@ import github from '../Assets/github.png';
 import { site } from '../data/site';
 const projects = (await getCollection('projects', ({ data }) => data.visible)).sort((a, b) => a.data.displayOrder - b.data.displayOrder);
 ---
-<BaseLayout title="Projects | Josh Valentino" description="Software and systems projects by Josh Valentino, including Data-fy, Incident Management System, BetterDates.ai, AI Driver, and Systems Lab.">
+<BaseLayout title="Projects | Josh Valentino" description="Research, software, and systems projects by Josh Valentino, including BioAI Reliability Framework, AI Driver, Data-fy, Incident Management System, BetterDates.ai, and Systems Lab.">
   <section class="projects-container page-fade" aria-label="Projects">
     <h1 class="visually-hidden">Projects</h1>
     <ProjectCard title="rxsense" stack="SQL, C#, Python, APIs" image={rx} imageAlt="RxSense logo." imageLoading="eager" links={[{ label: 'work', href: '/experience' }]}>
       <p>Several years of professional work in software, data workflows, and production troubleshooting. Built C# tools, contributed Python backend components, and investigated application behavior across APIs and SQL Server.</p>
       <p><a href="/experience">Read about my experience</a>.</p>
     </ProjectCard>
-    {projects.map(({ id, data }) => <ProjectCard title={data.title} stack={data.technologies.join(', ')} image={data.image} imageAlt={data.imageAlt} id={id === 'data-fy' ? id : undefined} status={data.status === 'in-development' ? data.statusLabel : undefined} links={[
-      ...data.links.map(link => ({ label: link.kind === 'source' ? (id === 'home-lab-network-security' ? 'docs' : 'code') : 'site', href: link.href })),
+    {projects.map(({ id, data }) => <ProjectCard title={data.title} stack={data.technologies.join(', ')} image={data.image} imageAlt={data.imageAlt} imageLoading={id === 'bioai-rf' ? 'eager' : undefined} id={id === 'data-fy' || id === 'bioai-rf' ? id : undefined} status={data.status === 'in-development' ? data.statusLabel : undefined} links={[
+      ...data.links.filter(link => !link.detailOnly).map(link => ({ label: link.kind === 'source' ? (id === 'home-lab-network-security' ? 'docs' : 'code') : 'site', href: link.href })),
       { label: 'about', href: `/work/${id}/` },
     ]}>
       <p>{data.shortDescription}</p>

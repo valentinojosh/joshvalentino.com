@@ -4,16 +4,18 @@ import BaseLayout from './BaseLayout.astro';
 interface Props { project: CollectionEntry<'projects'>; }
 const { project } = Astro.props;
 const { data } = project;
+const description = data.detailDescription ?? data.shortDescription;
+const Gallery = data.screenshotGallery?.caption ? 'figure' : 'div';
 const screenshots = data.screenshotGallery && data.image
-  ? [{ image: data.image, alt: data.imageAlt }, ...data.screenshotGallery.supporting]
+  ? [{ image: data.image, alt: data.imageAlt, caption: data.screenshotGallery.primaryCaption }, ...data.screenshotGallery.supporting]
   : [];
 ---
-<BaseLayout title={`${data.title} | Josh Valentino`} description={data.shortDescription} canonicalPath={`/work/${project.id}/`} type="article">
+<BaseLayout title={`${data.title} | Josh Valentino`} description={description} canonicalPath={`/work/${project.id}/`} type="article">
   <article class="text-panel project-overview page-fade">
     <a class="back-link" href="/projects">← all projects</a>
     <h1>{data.title}</h1>
     {data.status === 'in-development' && <p class="project-status">{data.statusLabel}</p>}
-    <p>{data.shortDescription}</p>
+    <p>{description}</p>
     {data.image && !data.screenshotGallery && <img class="overview-image" src={data.image.src} width={data.image.width} height={data.image.height} alt={data.imageAlt} />}
     <dl>
       <div><dt>contribution</dt><dd>{data.role}</dd></div>
@@ -21,12 +23,16 @@ const screenshots = data.screenshotGallery && data.image
       <div><dt>status</dt><dd>{data.deploymentNote}</dd></div>
     </dl>
     <div class="prose"><slot /></div>
-    {data.screenshotGallery && <figure class="project-screenshots">
-      <figcaption>{data.screenshotGallery.caption}</figcaption>
-      {screenshots.map(({ image, alt }) => <a href={image.src}>
-        <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />
-      </a>)}
-    </figure>}
+    {data.screenshotGallery && <Gallery class="project-screenshots">
+      {data.screenshotGallery.caption && <figcaption>{data.screenshotGallery.caption}</figcaption>}
+      {screenshots.map(({ image, alt, caption }) => {
+        const original = <a href={image.src}>
+          <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />
+        </a>;
+        return caption ? <figure>{original}<figcaption>{caption}</figcaption></figure> : original;
+      })}
+    </Gallery>}
+    {data.linksHeading && <h2>{data.linksHeading}</h2>}
     <div class="detail-links">
       {data.links.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
     </div>
