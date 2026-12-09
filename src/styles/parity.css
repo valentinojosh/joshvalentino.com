@@ -55,8 +55,8 @@ main:focus { outline: none; }
 .project-image { line-height: 0; }
 .project-image img { display: block; width: auto; height: auto; margin-inline: auto; }
 .project-image a { display: inline-block; }
-#data-fy .project-image { width: min(100%, 330px); }
-#data-fy .project-image img { max-width: 100%; max-height: none; }
+:is(#data-fy, #bioai-rf) .project-image { width: min(100%, 330px); }
+:is(#data-fy, #bioai-rf) .project-image img { max-width: 100%; max-height: none; }
 .project-copy p { margin: 1em 0; }
 .project-status { color: var(--light-gray); }
 .project-copy .project-status { font-style: italic; font-size: 13px; }
@@ -81,7 +81,7 @@ main:focus { outline: none; }
   .activity-card .project-image { display: block; order: 4; width: 100%; margin: 0 0 15px; }
   .activity-card .project-image a { width: 100%; }
   .activity-card .project-image img { max-width: 100%; height: auto; max-height: none; }
-  #data-fy .project-image { display: block; order: 4; margin-bottom: 15px; }
+  :is(#data-fy, #bioai-rf) .project-image { display: block; order: 4; margin-bottom: 15px; }
   /* Minimum 44px hit areas without increasing the visible original pill. */
   .ProjectsCard-left-buttons-button { position: relative; }
   .ProjectsCard-left-buttons-button::after { content: ''; position: absolute; inset: -12px -5px; }
@@ -99,6 +99,8 @@ main:focus { outline: none; }
 .overview-image { display: block; max-width: 100%; max-height: 400px; width: auto; height: auto; margin: 25px auto; border-radius: 3px; box-shadow: 0.5rem 0.5rem 0.5rem black; }
 .project-screenshots { display: grid; gap: 20px; margin: 25px 0; }
 .project-screenshots figcaption { color: var(--light-gray); font-size: 14px; }
+.project-screenshots > figure { margin: 0; }
+.project-screenshots > figure > figcaption { margin-top: 12px; line-height: 1.5; }
 .project-screenshots a { display: block; width: fit-content; max-width: 100%; margin-inline: auto; }
 .project-screenshots img { display: block; max-width: 100%; height: auto; border-radius: 3px; box-shadow: 0.5rem 0.5rem 0.5rem black; }
 .project-overview dl { margin: 25px 0; padding-block: 15px; border-block: 1px solid var(--purple); }

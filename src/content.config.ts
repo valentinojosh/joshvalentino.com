@@ -6,6 +6,7 @@ const projectLink = z.object({
   label: z.string(),
   href: z.url({ protocol: /^https$/ }),
   kind: z.enum(['source', 'documentation', 'live']),
+  detailOnly: z.boolean().optional(),
 });
 
 const projects = defineCollection({
@@ -14,6 +15,7 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       shortDescription: z.string(),
+      detailDescription: z.string().optional(),
       displayOrder: z.number().int().nonnegative(),
       prominence: z.enum(['standard', 'wide']).default('standard'),
       category: z.enum(['Software', 'Systems / Infrastructure', 'Professional Work', 'AI / Automation']),
@@ -26,13 +28,15 @@ const projects = defineCollection({
       technologies: z.array(z.string()).default([]),
       engineeringHighlights: z.array(z.string()).default([]),
       links: z.array(projectLink).default([]),
+      linksHeading: z.string().optional(),
       deployment: z.enum(['live', 'retired', 'not-public', 'not-deployed']),
       deploymentNote: z.string(),
       image: image().optional(),
       imageAlt: z.string().min(1).optional(),
       screenshotGallery: z.object({
-        caption: z.string(),
-        supporting: z.array(z.object({ image: image(), alt: z.string().min(1) })),
+        caption: z.string().optional(),
+        primaryCaption: z.string().optional(),
+        supporting: z.array(z.object({ image: image(), alt: z.string().min(1), caption: z.string().optional() })),
       }).optional(),
       mediaKind: z.enum(['interface', 'photograph']).default('interface'),
       cardImagePosition: z.enum(['center', 'center top']).default('center'),

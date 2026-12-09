@@ -13,7 +13,7 @@ async function walk(dir = '') {
   }
 }
 await walk();
-const routes = ['/', '/about/', '/projects/', '/contact/', '/experience/', '/work/data-fy/', '/work/incident-management-system/', '/work/betterdates/', '/work/home-lab-network-security/', '/work/ai-driver/'];
+const routes = ['/', '/about/', '/projects/', '/contact/', '/experience/', '/work/bioai-rf/', '/work/data-fy/', '/work/incident-management-system/', '/work/betterdates/', '/work/home-lab-network-security/', '/work/ai-driver/'];
 const attributes = (html, name) => [...html.matchAll(new RegExp(`\\b${name}="([^"]*)"`, 'g'))].map(m => m[1].replaceAll('&amp;', '&'));
 
 test('original routes and verified project details are real static pages', () => {
@@ -108,10 +108,29 @@ test('content distinguishes professional scope, historical deployments, and plan
   }
 });
 
+test('BioAI-RF exposes research figures and direct document links on its detail page', () => {
+  const projects = pages.get('/projects/');
+  const card = projects.match(/<article\b[^>]*\bid="bioai-rf"[^>]*>[\s\S]*?<\/article>/)?.[0];
+  assert.ok(card);
+  assert.deepEqual([...card.matchAll(/aria-label="BioAI Reliability Framework: ([^"]+)"/g)].map(match => match[1]), ['code', 'about']);
+  assert.match(card, /bioai-rf-robustness\.[^"]+\.png/);
+  assert.match(card, /59,904 prediction records/);
+
+  const detail = pages.get('/work/bioai-rf/');
+  const figures = attributes(detail, 'src').filter(src => src.includes('/bioai-rf-'))
+    .map(src => path.basename(src).split('.')[0]);
+  assert.deepEqual(figures, ['bioai-rf-robustness', 'bioai-rf-experiment-lifecycle', 'bioai-rf-ranking-and-decisions']);
+  assert.equal((detail.match(/<figcaption\b/g) || []).length, 3);
+  assert.match(detail, /Research materials and reproducibility/);
+  for (const path of ['results/phase_i/manuscript.pdf', 'docs/technical-report.pdf', 'results/phase_i/supplement.pdf', 'docs/reproduction.md']) {
+    assert.ok(attributes(detail, 'href').some(url => url.startsWith('https://github.com/valentinojosh/BioAI-RF/blob/') && url.endsWith('/' + path)), path);
+  }
+});
+
 test('reviewed content refinements preserve project order, useful links, and accurate experience', () => {
   const projects = pages.get('/projects/');
   assert.deepEqual([...projects.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]), [
-    'rxsense', 'AI Driver', 'Systems Lab', 'Data-fy', 'Incident Management System', 'BetterDates.ai', 'github',
+    'rxsense', 'BioAI Reliability Framework', 'AI Driver', 'Systems Lab', 'Data-fy', 'Incident Management System', 'BetterDates.ai', 'github',
   ]);
   assert.match(pages.get('/'), /I spent several years at RxSense/);
   assert.match(pages.get('/'), /C#\/\.NET, Python, SQL, APIs, and production troubleshooting/);
