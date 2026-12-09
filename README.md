@@ -12,7 +12,7 @@ Use Node 24+ and the existing locked dependencies:
 npm run dev
 ```
 
-The original URLs `/`, `/about`, `/projects`, and `/contact` are real static pages. `/experience` uses the same navigation convention. The four existing `/work/` URLs remain available, with a fifth bounded BetterDates.ai overview. An unmatched URL uses the static 404 page.
+The About navigation opens `/`, the portfolio’s introduction. The legacy `/about` URL redirects there. `/projects`, `/experience`, `/contact`, and the `/work/` project details are separate static pages. An unmatched URL uses the static 404 page.
 
 ```sh
 npm run check
@@ -28,14 +28,14 @@ $env:PORTFOLIO_BUILD_DIR = 'tmp/react-parity/build'
 npm run test:build
 ```
 
-The retained Netlify configuration builds a static directory and applies security/cache headers. It has no SPA catch-all or redirects replacing the original pages. Building locally does not deploy.
+Netlify builds the static directory and applies security and cache headers. Its permanent About redirect takes precedence over the static HTML redirect that Astro generates for local preview.
 
 ## Maintain content and presentation
 
 - `src/content/projects/*.md`: verified projects, order, status, technology, contribution, images, links, and overview copy. `visible`/`detailPage` control listing and generated routes. Private entries may omit source links. No runtime data belongs here.
 - `src/data/profile.ts`: sanitized professional experience. `src/pages/experience.astro`: current bounded GHI collaboration statement.
 - `src/data/site.ts`: contact/profile URLs and metadata.
-- `src/components/AboutPage.astro`: shared `/` and `/about` copy. `EmailCopy.astro`: copy status, compatibility fallback, and no-JavaScript mailto.
+- `src/pages/index.astro`: homepage introduction and navigation cards. `EmailCopy.astro`: contact copy status, compatibility fallback, and no-JavaScript mailto.
 - `src/styles/cards.css`: retained original desktop card declarations, compiled once from the original Sass. No Sass dependency is required by this Astro project.
 - `src/styles/parity.css`: original layout/header typography, responsive single-DOM card behavior, reduced motion, focus styles, and matching extensions for the new pages.
 - `public/fonts/`: the original Varela Round and Ubuntu Mono typefaces with redistribution licenses. Visitors make no font-service request.
