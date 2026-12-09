@@ -199,7 +199,7 @@ test('the homepage preserves the approved introduction and uses three native nav
   assert.deepEqual([...introduction.matchAll(/<p\b[^>]*>([^<]+)<\/p>/g)].map(match => match[1]), [
     'I build software and computational systems with a focus on data engineering, automation, application reliability, and applied artificial intelligence.',
     'My professional experience at RxSense includes engineering Python data pipelines, C#/.NET applications, and SQL-based data solutions within an enterprise healthcare environment, alongside backend development and production systems troubleshooting.',
-    'Beyond my professional experience, I build full-stack applications and conduct independent computational research, including investigations into the robustness and predictive reliability of deep learning models in medical imaging.',
+    'Beyond my professional experience, I build full-stack applications, design and maintain IT infrastructure, and provide technology consulting. I also conduct independent computational research, including investigations into the robustness and predictive reliability of deep learning models.',
   ]);
   const cards = home.match(/<nav\b[^>]*aria-label="Explore the portfolio"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(cards);
