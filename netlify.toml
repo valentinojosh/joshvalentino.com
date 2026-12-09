@@ -5,6 +5,19 @@
 [build.environment]
   NODE_VERSION = "24.14.0"
 
+# Override Astro's static fallback. Netlify also matches the slash variant.
+[[redirects]]
+  from = "/about"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/about/index.html"
+  to = "/"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
 

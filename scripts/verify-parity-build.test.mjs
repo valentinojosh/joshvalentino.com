@@ -13,7 +13,7 @@ async function walk(dir = '') {
   }
 }
 await walk();
-const routes = ['/', '/about/', '/projects/', '/contact/', '/experience/', '/work/bioai-rf/', '/work/data-fy/', '/work/incident-management-system/', '/work/betterdates/', '/work/home-lab-network-security/', '/work/ai-driver/'];
+const routes = ['/', '/projects/', '/contact/', '/experience/', '/work/bioai-rf/', '/work/data-fy/', '/work/incident-management-system/', '/work/betterdates/', '/work/home-lab-network-security/', '/work/ai-driver/'];
 const attributes = (html, name) => [...html.matchAll(new RegExp(`\\b${name}="([^"]*)"`, 'g'))].map(m => m[1].replaceAll('&amp;', '&'));
 
 test('original routes and verified project details are real static pages', () => {
@@ -29,17 +29,34 @@ test('original routes and verified project details are real static pages', () =>
 });
 
 test('slash navigation exposes native destinations, current states, and a skip link', () => {
-  for (const [route, html] of pages) {
+  for (const route of [...routes, '/404.html']) {
+    const html = pages.get(route);
     const nav = html.match(/<nav\b[^>]*aria-label="Primary navigation"[^>]*>[\s\S]*?<\/nav>/)?.[0];
     assert.ok(nav, route);
-    assert.deepEqual(attributes(nav, 'href'), ['/about', '/projects', '/experience', '/contact']);
+    assert.deepEqual(attributes(nav, 'href'), ['/', '/projects', '/experience', '/contact']);
     const active = [...nav.matchAll(/<a\b[^>]*>/g)].map(m => m[0]).filter(tag => tag.includes('aria-current="page"'));
-    const destination = route === '/' ? '/about' : route.startsWith('/work/') ? '/projects' : route === '/404.html' ? undefined : route.replace(/\/$/, '');
+    const destination = route.startsWith('/work/') ? '/projects'
+      : route === '/404.html' ? undefined : route.replace(/\/$/, '') || '/';
     assert.deepEqual(active.map(tag => attributes(tag, 'href')[0]), destination ? [destination] : [], route);
     assert.match(html, /href="#main-content"[^>]*>Skip to content/);
     assert.match(html, /<main id="main-content" tabindex="-1"/);
     assert.doesNotMatch(html, /<astro-island\b|<footer\b/);
+    assert.doesNotMatch(html, /href="(?:https:\/\/joshvalentino\.com)?\/about(?:[/"?#])/);
   }
+});
+
+test('legacy About resolves to the homepage through the static fallback and exact Netlify redirects', async () => {
+  const fallback = pages.get('/about/');
+  assert.ok(fallback);
+  assert.match(fallback, /<meta http-equiv="refresh" content="0;url=\/">/i);
+  assert.match(fallback, /<meta name="robots" content="noindex">/);
+  assert.match(fallback, /<link rel="canonical" href="https:\/\/joshvalentino\.com\/">/);
+  assert.deepEqual(attributes(fallback, 'href'), ['https://joshvalentino.com/', '/']);
+  assert.doesNotMatch(fallback, /<h1\b|<script\b|I spent several years at RxSense|Python data pipelines/);
+  const netlify = await readFile('netlify.toml', 'utf8');
+  const redirects = netlify.matchAll(/\[\[redirects\]\]\s+from = "([^"]+)"\s+to = "\/"\s+status = 301\s+force = true/g);
+  assert.deepEqual([...redirects].map(rule => rule[1]), ['/about', '/about/index.html']);
+  assert.equal((netlify.match(/\[\[redirects\]\]/g) || []).length, 2);
 });
 
 test('every local page, image, script, stylesheet, and video link resolves', async () => {
@@ -132,8 +149,6 @@ test('reviewed content refinements preserve project order, useful links, and acc
   assert.deepEqual([...projects.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]), [
     'rxsense', 'BioAI Reliability Framework', 'AI Driver', 'Systems Lab', 'Data-fy', 'Incident Management System', 'BetterDates.ai', 'github',
   ]);
-  assert.match(pages.get('/'), /I spent several years at RxSense/);
-  assert.match(pages.get('/'), /C#\/\.NET, Python, SQL, APIs, and production troubleshooting/);
   assert.match(projects, /Several years of professional work/);
   assert.doesNotMatch(projects, /3\.5 years/);
   for (const html of [projects, ...['ai-driver', 'home-lab-network-security', 'data-fy', 'incident-management-system'].map(slug => pages.get(`/work/${slug}/`))]) {
@@ -168,14 +183,40 @@ test('reviewed content refinements preserve project order, useful links, and acc
   for (const heading of ['Internal data-transformation software', 'SQL workflows &amp; C# automation', 'Cross-layer application investigation']) assert.ok(experience.includes(heading));
 });
 
+test('the homepage preserves the approved introduction and uses three native navigation cards', () => {
+  const home = pages.get('/');
+  assert.match(home, /<h1\b[^>]*>Josh Valentino<\/h1>/);
+  const subtitle = home.match(/<p class="homepage-subtitle"[^>]*>([\s\S]*?)<\/p>/)?.[1];
+  assert.equal(subtitle?.replace(/<[^>]+>/g, ''), 'Software · Data Systems · Applied AI');
+  assert.match(home, /<title>Josh Valentino<\/title>/);
+  assert.match(home, /<meta property="og:title" content="Josh Valentino">/);
+  assert.match(home, /<meta name="twitter:title" content="Josh Valentino">/);
+  for (const attribute of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+    assert.ok(home.includes(`<meta ${attribute} content="Josh Valentino’s work in software, data systems, applied AI, and independent computational research.">`));
+  }
+  const introduction = home.match(/<div class="homepage-intro"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(introduction);
+  assert.deepEqual([...introduction.matchAll(/<p\b[^>]*>([^<]+)<\/p>/g)].map(match => match[1]), [
+    'I build software and computational systems with a focus on data engineering, automation, application reliability, and applied artificial intelligence.',
+    'My professional experience at RxSense includes engineering Python data pipelines, C#/.NET applications, and SQL-based data solutions within an enterprise healthcare environment, alongside backend development and production systems troubleshooting.',
+    'Beyond my professional experience, I build full-stack applications, design and maintain IT infrastructure, and provide technology consulting. I also conduct independent computational research, including investigations into the robustness and predictive reliability of deep learning models.',
+  ]);
+  const cards = home.match(/<nav\b[^>]*aria-label="Explore the portfolio"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(cards);
+  assert.deepEqual(attributes(cards, 'href'), ['/projects', '/experience', '/contact']);
+  assert.deepEqual([...cards.matchAll(/<span\b[^>]*>(Projects|Experience|Contact)<\/span>/g)].map(match => match[1]), [
+    'Projects', 'Experience', 'Contact',
+  ]);
+  assert.doesNotMatch(home, /mailto:|class="email-copy"|<script\b|I spent several years at RxSense/);
+});
+
 test('Astro remains static with the existing minimal dependency set', async () => {
   const pkg = JSON.parse(await readFile('package.json', 'utf8'));
   assert.deepEqual(Object.keys(pkg.dependencies), ['astro']);
   assert.deepEqual(Object.keys(pkg.devDependencies), ['@astrojs/check', 'typescript']);
   const config = await readFile('astro.config.mjs', 'utf8');
-  const netlify = await readFile('netlify.toml', 'utf8');
-  assert.match(config, /output: 'static'/); assert.doesNotMatch(netlify, /\[\[redirects\]\]/);
+  assert.match(config, /output: 'static'/);
   const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
-  for (const route of routes) assert.ok(sitemap.includes(`https://joshvalentino.com${route}`), route);
-  assert.doesNotMatch(sitemap, /404\.html/);
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]).sort();
+  assert.deepEqual(urls, routes.map(route => `https://joshvalentino.com${route}`).sort());
 });
