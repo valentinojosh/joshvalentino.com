@@ -1,6 +1,6 @@
 ---
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
-const current = pathname === '/' ? '/about' : pathname.startsWith('/work/') ? '/projects' : pathname;
+const current = pathname.startsWith('/work/') ? '/projects' : pathname;
 const links = [
   { title: 'about', href: '/about' },
   { title: 'projects', href: '/projects' },
