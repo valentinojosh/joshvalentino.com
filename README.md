@@ -1,6 +1,6 @@
 # Josh Valentino — original portfolio, rebuilt in Astro
 
-This local implementation recreates the original React portfolio from `main` using static Astro pages, native components, conventional CSS, and one small email-copy script. The charcoal canvas, original fonts, slash/dot navigation, project cards, screenshots, contribution snapshot, and demo recordings are retained. Updated writing distinguishes implemented work, retired deployments, and planned features.
+This local implementation recreates the original React portfolio from `main` using static Astro pages, native components, conventional CSS, and one small email-copy script. The charcoal canvas, original fonts, slash/dot navigation, project cards, and contribution snapshot are retained. Updated writing distinguishes implemented work, retired deployments, and planned features.
 
 The working branch is `feat/portfolio-astro-react-parity`, based on local `feat/portfolio-v2-astro` (`8492629e`). No publication is part of this work.
 
@@ -12,7 +12,7 @@ Use Node 24+ and the existing locked dependencies:
 npm run dev
 ```
 
-The original URLs `/`, `/about`, `/projects`, `/contact`, and `/datafydemo` are real static pages. `/experience` uses the same navigation convention. The four existing `/work/` URLs remain available, with a fifth bounded BetterDates.ai overview. An unmatched URL uses the static 404 page.
+The original URLs `/`, `/about`, `/projects`, and `/contact` are real static pages. `/experience` uses the same navigation convention. The four existing `/work/` URLs remain available, with a fifth bounded BetterDates.ai overview. An unmatched URL uses the static 404 page.
 
 ```sh
 npm run check

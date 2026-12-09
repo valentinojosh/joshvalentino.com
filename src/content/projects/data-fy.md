@@ -1,37 +1,45 @@
 ---
 title: Data-fy
-shortDescription: Developed and deployed a full-stack Spotify analytics application with React, Spring Boot, and Google Cloud. Maintained the cloud deployment for over two years without experiencing downtime or operational issues. The original deployment is now retired.
+shortDescription: Developed and deployed a full-stack Spotify analytics application with React, Spring Boot, and Google Cloud, emphasizing intentional media consumption, time awareness, and constructive listening alternatives.
 displayOrder: 3
 category: Software
 status: archived
 statusLabel: Retired deployment · 2023
 visible: true
 detailPage: true
-role: Independent full-stack development and Google Cloud deployment
+role: Independent full-stack development, API integration, and cloud deployment
 technologies: [Java, Spring Boot, React, Google Cloud, Spotify API, Docker]
 engineeringHighlights:
-  - Consolidated several Spotify resources into one response model, with bounded pagination and concurrent processing.
+  - Maintained the cloud deployment for over two years without experiencing downtime or operational issues. Consolidated multiple Spotify API resources into a unified response model through concurrent processing, bounded pagination, and analytical transformations.
 links:
   - label: View on GitHub
     href: https://github.com/valentinojosh/data-fy
     kind: source
 deployment: retired
-deploymentNote: Built in 2023 and hosted on Google Cloud for over two years without experiencing downtime or operational issues. The original deployment is now retired; source, tests, and historical interface captures remain available.
-image: ../../Assets/datafy.png
-imageAlt: Historical Data-fy interface with a radial top-genres chart and listening-data controls.
-cardImagePosition: center top
+deploymentNote: Built in 2023 and maintained on Google Cloud for over two years without experiencing downtime or operational issues. The original deployment is now retired, and a credential-free local demonstration is available.
+image: ../../media/projects/data-fy-listening-summary.png
+imageAlt: Data-fy Listening Summary with annual and daily estimates, a listening-time gauge, and constructive alternatives using fictional data.
+screenshotGallery:
+  caption: Application screenshots use fictional listening data.
+  supporting:
+    - image: ../../media/projects/data-fy-top-genres.png
+      alt: Data-fy radial chart with weighted scores for six genres from fictional listening data.
+    - image: ../../media/projects/data-fy-top-artists.png
+      alt: Data-fy ranking of five fictional artists with controls for the artist affinity period.
+    - image: ../../media/projects/data-fy-top-tracks.png
+      alt: Data-fy ranking of five fictional tracks with the corresponding artists and affinity-period controls.
+    - image: ../../media/projects/data-fy-mobile-dashboard.png
+      alt: Data-fy mobile dashboard with fictional account controls and the Top Genres chart.
 ---
 
 ## An application across service boundaries
 
-I developed Data-fy's React dashboard, Spring Boot backend, Spotify integration, and container packaging, then deployed the application on Google Cloud. The application combines ranked artists, tracks, genres, recommendations, and a listening summary.
+I designed and developed Datafy's React dashboard, Spring Boot backend, Spotify integration, and container packaging, deploying the application through Google Cloud.
 
-I maintained the Google Cloud deployment for over two years without experiencing downtime or operational issues.
+The stateless backend consolidates multiple Spotify API resources into a unified response model using concurrent processing, bounded pagination, weighted genre ranking, and recommendation enrichment. Profile-based secret management supports local, containerized, and cloud environments.
 
-The stateless backend combines several API resources into one response, with bounded pagination and concurrent processing. Separate secret providers support local, container, and historical cloud configuration.
+## Listening awareness and constructive alternatives
 
-## Preserving the project accurately
+Datafy translates listening data into interactive visualizations and annual and daily listening-time estimates, putting the time commitment of listening habits into perspective. Constructive alternatives encourage users to redirect some of that time toward learning, reflection, and other meaningful activities.
 
-The original service is retired, so the interface shown here is a historical capture. Its listening-minutes figure is an estimate derived from track durations, rather than measured play-count history. Backend caching applies to secret lookups, not listening data.
-
-The repository contains the source, architecture, tests, deployment history, and implementation limits.
+The application includes a reproducible local demonstration using deterministic fictional account data, supported by automated backend and frontend tests.

@@ -13,7 +13,7 @@ async function walk(dir = '') {
   }
 }
 await walk();
-const routes = ['/', '/about/', '/projects/', '/contact/', '/experience/', '/datafydemo/', '/work/data-fy/', '/work/incident-management-system/', '/work/betterdates/', '/work/home-lab-network-security/', '/work/ai-driver/'];
+const routes = ['/', '/about/', '/projects/', '/contact/', '/experience/', '/work/data-fy/', '/work/incident-management-system/', '/work/betterdates/', '/work/home-lab-network-security/', '/work/ai-driver/'];
 const attributes = (html, name) => [...html.matchAll(new RegExp(`\\b${name}="([^"]*)"`, 'g'))].map(m => m[1].replaceAll('&amp;', '&'));
 
 test('original routes and verified project details are real static pages', () => {
@@ -34,7 +34,7 @@ test('slash navigation exposes native destinations, current states, and a skip l
     assert.ok(nav, route);
     assert.deepEqual(attributes(nav, 'href'), ['/about', '/projects', '/experience', '/contact']);
     const active = [...nav.matchAll(/<a\b[^>]*>/g)].map(m => m[0]).filter(tag => tag.includes('aria-current="page"'));
-    const destination = route === '/' ? '/about' : route.startsWith('/work/') || route === '/datafydemo/' ? '/projects' : route === '/404.html' ? undefined : route.replace(/\/$/, '');
+    const destination = route === '/' ? '/about' : route.startsWith('/work/') ? '/projects' : route === '/404.html' ? undefined : route.replace(/\/$/, '');
     assert.deepEqual(active.map(tag => attributes(tag, 'href')[0]), destination ? [destination] : [], route);
     assert.match(html, /href="#main-content"[^>]*>Skip to content/);
     assert.match(html, /<main id="main-content" tabindex="-1"/);
@@ -63,7 +63,7 @@ test('every local page, image, script, stylesheet, and video link resolves', asy
   }
 });
 
-test('contribution snapshot and demo recordings preserve the original asset bytes', async () => {
+test('the contribution snapshot preserves the original asset bytes', async () => {
   const projectHtml = pages.get('/projects/');
   const src = attributes(projectHtml, 'src').find(src => /github\.[^.]+\.png/.test(src));
   assert.ok(src, 'Historical contribution screenshot');
@@ -71,13 +71,24 @@ test('contribution snapshot and demo recordings preserve the original asset byte
   assert.match(projectHtml, /Static full-year GitHub contribution activity screenshot/);
   assert.doesNotMatch(projectHtml, /Historical full-year snapshot, preserved from the original portfolio/);
   assert.match(projectHtml, /href="https:\/\/github\.com\/valentinojosh"/);
-  const demo = pages.get('/datafydemo/');
-  assert.equal((demo.match(/<video\b[^>]*controls/g) || []).length, 3);
-  for (const name of ['BaseDemo', 'MobileDemo', 'ErrorDemo']) {
-    const file = attributes(demo, 'src').find(src => src.includes(name));
-    assert.ok(file, name);
-    assert.deepEqual(await readFile(path.join(root, file)), await readFile(`src/Assets/${name}.mp4`));
+});
+
+test('the retired Data-fy demo and recordings are absent from the distribution', async () => {
+  const legacy = /datafydemo|(?:base|mobile|error)demo(?:\.[\w-]+)?\.mp4/i;
+  for (const file of await readdir(root, { recursive: true })) {
+    assert.doesNotMatch(file, legacy);
   }
+  for (const html of pages.values()) {
+    for (const url of [...attributes(html, 'href'), ...attributes(html, 'src')]) {
+      assert.doesNotMatch(decodeURIComponent(url), legacy);
+    }
+  }
+  const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
+  assert.doesNotMatch(sitemap, legacy);
+  const projects = pages.get('/projects/');
+  assert.match(projects, /aria-label="Data-fy: code"/);
+  assert.match(projects, /aria-label="Data-fy: about"/);
+  assert.match(pages.get('/work/data-fy/'), /href="https:\/\/github\.com\/valentinojosh\/data-fy"[^>]*>View on GitHub/);
 });
 
 test('content distinguishes professional scope, historical deployments, and planned AI work', () => {
@@ -86,7 +97,7 @@ test('content distinguishes professional scope, historical deployments, and plan
   assert.match(experience, /DBA-controlled production execution/);
   assert.match(experience, /September 2026/);
   assert.match(experience, /Technical work in planning/);
-  assert.match(pages.get('/work/data-fy/'), /original service is retired/);
+  assert.match(pages.get('/work/data-fy/'), /original deployment is now retired/);
   assert.match(pages.get('/work/incident-management-system/'), /four-person college/);
   const betterdates = pages.get('/work/betterdates/');
   assert.match(betterdates, /Self-hosted AI models/); assert.match(betterdates, /integration remains planned/);

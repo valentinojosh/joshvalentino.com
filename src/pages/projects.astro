@@ -14,10 +14,9 @@ const projects = (await getCollection('projects', ({ data }) => data.visible)).s
       <p>Several years of professional work in software, data workflows, and production troubleshooting. Built C# tools, contributed Python backend components, and investigated application behavior across APIs and SQL Server.</p>
       <p><a href="/experience">Read about my experience</a>.</p>
     </ProjectCard>
-    {projects.map(({ id, data }) => <ProjectCard title={data.title} stack={data.technologies.join(', ')} image={data.image} imageAlt={data.imageAlt} status={data.status === 'in-development' ? data.statusLabel : undefined} links={[
+    {projects.map(({ id, data }) => <ProjectCard title={data.title} stack={data.technologies.join(', ')} image={data.image} imageAlt={data.imageAlt} id={id === 'data-fy' ? id : undefined} status={data.status === 'in-development' ? data.statusLabel : undefined} links={[
       ...data.links.map(link => ({ label: link.kind === 'source' ? (id === 'home-lab-network-security' ? 'docs' : 'code') : 'site', href: link.href })),
       { label: 'about', href: `/work/${id}/` },
-      ...(id === 'data-fy' ? [{ label: 'demo', href: '/datafydemo' }] : []),
     ]}>
       <p>{data.shortDescription}</p>
       {data.engineeringHighlights.map(highlight => <p>{highlight}</p>)}
