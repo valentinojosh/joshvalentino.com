@@ -21,7 +21,7 @@ const projects = (await getCollection('projects', ({ data }) => data.visible)).s
       <p>{data.shortDescription}</p>
       {data.engineeringHighlights.map(highlight => <p>{highlight}</p>)}
     </ProjectCard>)}
-    <ProjectCard title="github" image={github} imageAlt="Static full-year GitHub contribution activity screenshot, with January through December columns. This is a historical snapshot, not live activity." links={[{ label: 'site', href: site.github }]} activity id="github">
+    <ProjectCard title="github" image={github} imageAlt="GitHub profile of Josh Valentino, showing pinned repositories and the contribution calendar. Static snapshot captured December 9, 2026." links={[{ label: 'site', href: site.github }]} activity id="github">
       <p>For more information on the majority of my projects check out my GitHub!</p>
     </ProjectCard>
   </section>
