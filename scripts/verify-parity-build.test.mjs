@@ -45,6 +45,26 @@ test('slash navigation exposes native destinations, current states, and a skip l
   }
 });
 
+test('pages paint a dark root immediately and keep native links without a page entrance animation', async () => {
+  const styles = new Set();
+  for (const route of [...routes, '/404.html']) {
+    const html = pages.get(route);
+    assert.doesNotMatch(html, /\bpage-fade\b/);
+    assert.match(html, /<style>\s*:root\s*\{\s*background:\s*#2a2b2e[;\s]*\}\s*<\/style>/);
+    const preloads = [...html.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map(match => match[0]);
+    const fonts = preloads.filter(link => attributes(link, 'as').includes('font'));
+    assert.equal(fonts.length, 1, route);
+    assert.deepEqual(attributes(fonts[0], 'href'), ['/fonts/varela-round-latin.woff2']);
+    assert.deepEqual(attributes(fonts[0], 'type'), ['font/woff2']);
+    assert.match(fonts[0], /\bcrossorigin(?:="anonymous")?(?:\s|>)/);
+    for (const href of attributes(html, 'href').filter(url => url.startsWith('/_astro/') && url.endsWith('.css'))) styles.add(href);
+  }
+  assert.ok(styles.size);
+  const css = (await Promise.all([...styles].map(href => readFile(path.join(root, href), 'utf8')))).join('\n');
+  assert.match(css, /scrollbar-gutter:\s*stable\b/);
+  assert.doesNotMatch(css, /page-fade|@keyframes\s+fade-in/);
+});
+
 test('legacy About resolves to the homepage through the static fallback and exact Netlify redirects', async () => {
   const fallback = pages.get('/about/');
   assert.ok(fallback);
@@ -118,10 +138,51 @@ test('project cards expose intrinsic sizes for image reservation and retain nati
       assert.ok(sizes.includes('--project-image-width:' + width + 'px'));
       assert.ok(sizes.includes('--project-image-ratio:' + width + '/' + height));
       assert.match(attributes(image, 'loading')[0], /^(eager|lazy)$/);
-      assert.deepEqual(attributes(image, 'decoding'), ['async']);
+      const [source] = attributes(image, 'src');
+      assert.deepEqual(attributes(image, 'decoding'), [source.startsWith('/_astro/rx.') ? 'auto' : 'async']);
       assert.ok(attributes(image, 'alt')[0]);
     }
   }
+});
+
+test('visible portfolio images carry small metadata-free previews and retain their original sources', () => {
+  const previews = new Map();
+  const occurrences = new Map();
+  for (const [route, html] of pages) {
+    let count = 0;
+    for (const [,frame,tag] of html.matchAll(/(<span class="image-preview-frame[^"]*"[^>]*>)\s*(<img\b[^>]*>)\s*<\/span>/g)) {
+      const [source] = attributes(tag, 'src');
+      const [style] = attributes(frame, 'style');
+      const preview = style?.match(/--image-preview:url\(data:image\/webp;base64,([A-Za-z0-9+/=]+)\)/)?.[1];
+      assert.match(source, /^\/_astro\/.+\.(?:jpg|png|webp)$/);
+      assert.ok(preview && preview.length <= 2048, source);
+      assert.ok(attributes(tag, 'alt')[0], source);
+      assert.match(attributes(tag, 'width')[0], /^[1-9]\d*$/);
+      assert.match(attributes(tag, 'height')[0], /^[1-9]\d*$/);
+      const bytes = Buffer.from(preview, 'base64');
+      assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RIFF');
+      assert.equal(bytes.subarray(8, 12).toString('ascii'), 'WEBP');
+      for (let offset = 12; offset < bytes.length;) {
+        const type = bytes.toString('ascii', offset, offset + 4);
+        assert.doesNotMatch(type, /^(?:EXIF|XMP |ICCP)$/);
+        const size = bytes.readUInt32LE(offset + 4);
+        offset += 8 + size + size % 2;
+        assert.ok(offset <= bytes.length);
+      }
+      if (previews.has(source)) assert.equal(previews.get(source), preview);
+      previews.set(source, preview);
+      count++;
+    }
+    assert.equal(count, [...html.matchAll(/<img\b[^>]*>/g)].length, route);
+    occurrences.set(route, count);
+  }
+  assert.equal(previews.size, 13);
+  assert.equal(occurrences.get('/projects/'), 7);
+  assert.equal(occurrences.get('/experience/'), 1);
+  assert.equal(occurrences.get('/work/data-fy/'), 5);
+  assert.equal(occurrences.get('/work/bioai-rf/'), 3);
+  assert.equal(occurrences.get('/'), 0);
+  assert.equal(occurrences.get('/contact/'), 0);
 });
 
 test('the public social preview retains the approved PNG and omits the editable SVG', async () => {
@@ -256,7 +317,10 @@ test('the homepage preserves the approved introduction and uses three native nav
 test('Astro remains static with the existing minimal dependency set', async () => {
   const pkg = JSON.parse(await readFile('package.json', 'utf8'));
   assert.deepEqual(Object.keys(pkg.dependencies), ['astro']);
-  assert.deepEqual(Object.keys(pkg.devDependencies), ['@astrojs/check', 'typescript']);
+  assert.deepEqual(Object.keys(pkg.devDependencies), ['@astrojs/check', 'sharp', 'typescript']);
+  const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
+  assert.equal(lock.packages[''].devDependencies.sharp, pkg.devDependencies.sharp);
+  assert.equal(lock.packages['node_modules/sharp'].version, pkg.devDependencies.sharp);
   const config = await readFile('astro.config.mjs', 'utf8');
   assert.match(config, /output: 'static'/);
   const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');

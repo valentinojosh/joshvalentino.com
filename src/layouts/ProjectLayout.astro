@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import ProgressiveImage from '../components/ProgressiveImage.astro';
 interface Props { project: CollectionEntry<'projects'>; }
 const { project } = Astro.props;
 const { data } = project;
@@ -11,12 +12,12 @@ const screenshots = data.screenshotGallery && data.image
   : [];
 ---
 <BaseLayout title={`${data.title} | Josh Valentino`} description={description} canonicalPath={`/work/${project.id}/`} type="article">
-  <article class="text-panel project-overview page-fade">
+  <article class="text-panel project-overview">
     <a class="back-link" href="/projects">← all projects</a>
     <h1>{data.title}</h1>
     {data.status === 'in-development' && <p class="project-status">{data.statusLabel}</p>}
     <p>{description}</p>
-    {data.image && !data.screenshotGallery && <img class="overview-image" src={data.image.src} width={data.image.width} height={data.image.height} alt={data.imageAlt} />}
+    {data.image && !data.screenshotGallery && <ProgressiveImage class="overview-image" image={data.image} alt={data.imageAlt} />}
     <dl>
       <div><dt>contribution</dt><dd>{data.role}</dd></div>
       <div><dt>stack</dt><dd>{data.technologies.join(', ')}</dd></div>
@@ -27,7 +28,7 @@ const screenshots = data.screenshotGallery && data.image
       {data.screenshotGallery.caption && <figcaption>{data.screenshotGallery.caption}</figcaption>}
       {screenshots.map(({ image, alt, caption }) => {
         const original = <a href={image.src}>
-          <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" decoding="async" />
+          <ProgressiveImage {image} {alt} loading="lazy" decoding="async" />
         </a>;
         return caption ? <figure>{original}<figcaption>{caption}</figcaption></figure> : original;
       })}

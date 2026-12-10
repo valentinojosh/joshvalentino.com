@@ -27,10 +27,6 @@
   align-items: center;
   min-width: 330px;
 }
-.ProjectsCard-left img {
-  border-radius: 3px;
-  box-shadow: 0.5rem 0.5rem 0.5rem black;
-}
 .ProjectsCard-left-info {
   display: grid;
   grid-template-columns: 35px 1fr;
@@ -38,7 +34,7 @@
   padding: 20px 0;
 }
 .ProjectsCard-left-info-left {
-  font-family: "Ubuntu Mono";
+  font-family: var(--font-mono);
   font-size: 18px;
   color: #f5f5f5;
   display: flex;
@@ -46,7 +42,7 @@
 }
 .ProjectsCard-left-info-right {
   text-align: left;
-  font-family: "Varela Round";
+  font-family: var(--font-round);
   font-size: 16px;
   max-width: 140px;
 }
@@ -74,7 +70,7 @@
 .ProjectsCard-left-buttons-button span {
   font-style: italic;
   font-size: 14px;
-  font-family: "Ubuntu Mono";
+  font-family: var(--font-mono);
   color: #f5f5f5;
   padding-bottom: 3px;
 }
@@ -89,7 +85,7 @@
 }
 .ProjectsCard-right-header {
   font-size: 30px;
-  font-family: "Ubuntu Mono";
+  font-family: var(--font-mono);
   font-weight: bold;
   color: #f5f5f5;
   text-shadow: 0.5rem 0.5rem 0.5rem black;
@@ -98,7 +94,7 @@
   font-size: 15px;
   color: #f5f5f5;
   text-align: left;
-  font-family: "Varela Round";
+  font-family: var(--font-round);
 }
 .ProjectsCard-right a:hover {
   text-decoration: underline;

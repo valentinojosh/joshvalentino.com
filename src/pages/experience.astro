@@ -5,9 +5,9 @@ import rx from '../Assets/rx.jpg';
 import { experience } from '../data/profile';
 ---
 <BaseLayout title="Experience | Josh Valentino" description="Josh Valentino’s production engineering experience at RxSense, volunteer technical collaboration with GHI, and founding work at Valentino Technology Solutions.">
-  <section class="projects-container page-fade" aria-label="Professional experience and technical collaboration">
+  <section class="projects-container" aria-label="Professional experience and technical collaboration">
     <h1 class="visually-hidden">Experience</h1>
-    <ProjectCard title="rxsense" image={rx} imageAlt="RxSense logo." imageLoading="eager" stack="C#/.NET, SQL Server, Python, REST APIs" status="Production Support Engineer · Aug 2022 – Jan 2026">
+    <ProjectCard title="rxsense" image={rx} imageAlt="RxSense logo." imageLoading="eager" imageDecoding="auto" stack="C#/.NET, SQL Server, Python, REST APIs" status="Production Support Engineer · Aug 2022 – Jan 2026">
       <p>{experience.overview}</p>
       <p>Worked with developers, technical teams, and other stakeholders to communicate findings clearly and resolve issues. Combined troubleshooting and software development with testing, validation, documentation, reviewed changes, and security-conscious handling of access and data in an enterprise environment.</p>
     </ProjectCard>
