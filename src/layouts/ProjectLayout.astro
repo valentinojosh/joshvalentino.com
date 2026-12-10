@@ -11,7 +11,7 @@ const screenshots = data.screenshotGallery && data.image
   : [];
 ---
 <BaseLayout title={`${data.title} | Josh Valentino`} description={description} canonicalPath={`/work/${project.id}/`} type="article">
-  <article class="text-panel project-overview page-fade">
+  <article class="text-panel project-overview">
     <a class="back-link" href="/projects">← all projects</a>
     <h1>{data.title}</h1>
     {data.status === 'in-development' && <p class="project-status">{data.statusLabel}</p>}

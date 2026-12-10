@@ -8,7 +8,7 @@ import { site } from '../data/site';
 const projects = (await getCollection('projects', ({ data }) => data.visible)).sort((a, b) => a.data.displayOrder - b.data.displayOrder);
 ---
 <BaseLayout title="Projects | Josh Valentino" description="Research, software, and systems projects by Josh Valentino, including BioAI Reliability Framework, AI Driver, Data-fy, Incident Management System, BetterDates.ai, and Systems Lab.">
-  <section class="projects-container page-fade" aria-label="Projects">
+  <section class="projects-container" aria-label="Projects">
     <h1 class="visually-hidden">Projects</h1>
     <ProjectCard title="rxsense" stack="SQL, C#, Python, APIs" image={rx} imageAlt="RxSense logo." imageLoading="eager" links={[{ label: 'work', href: '/experience' }]}>
       <p>Several years of professional work in software, data workflows, and production troubleshooting. Built C# tools, contributed Python backend components, and investigated application behavior across APIs and SQL Server.</p>

@@ -9,7 +9,7 @@ const destinations = [
 ---
 
 <BaseLayout>
-  <section class="homepage page-fade" aria-labelledby="homepage-name">
+  <section class="homepage" aria-labelledby="homepage-name">
     <div class="homepage-content">
       <h1 id="homepage-name">Josh Valentino</h1>
       <p class="homepage-subtitle"><span>Software ·</span> <span>Data Systems ·</span> <span>Applied AI</span></p>
@@ -48,7 +48,7 @@ const destinations = [
 
   h1 {
     margin: 0;
-    font: 700 clamp(3.6rem, 2.8rem + 1.8vw, 4.8rem)/1.1 'Ubuntu Mono', monospace;
+    font: 700 clamp(3.6rem, 2.8rem + 1.8vw, 4.8rem)/1.1 var(--font-mono);
     text-shadow: 0.3rem 0.3rem 0.6rem #000;
   }
 
@@ -97,7 +97,7 @@ const destinations = [
     background: var(--dark-gray);
     box-shadow: 0.35rem 0.45rem 1rem #0008;
     color: var(--white-almost);
-    font: 700 1.8rem/1.3 'Ubuntu Mono', monospace;
+    font: 700 1.8rem/1.3 var(--font-mono);
     text-decoration: none;
     transition: background-color 140ms ease, border-color 140ms ease;
   }
@@ -113,7 +113,7 @@ const destinations = [
 
   .navigation-arrow {
     color: var(--purple);
-    font: 400 1.9rem/1 'Varela Round', sans-serif;
+    font: 400 1.9rem/1 var(--font-round);
   }
 
   @container (min-width: 60rem) {

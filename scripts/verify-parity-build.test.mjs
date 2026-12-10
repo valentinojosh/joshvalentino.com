@@ -45,6 +45,26 @@ test('slash navigation exposes native destinations, current states, and a skip l
   }
 });
 
+test('pages paint a dark root immediately and keep native links without a page entrance animation', async () => {
+  const styles = new Set();
+  for (const route of [...routes, '/404.html']) {
+    const html = pages.get(route);
+    assert.doesNotMatch(html, /\bpage-fade\b/);
+    assert.match(html, /<style>\s*:root\s*\{\s*background:\s*#2a2b2e[;\s]*\}\s*<\/style>/);
+    const preloads = [...html.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map(match => match[0]);
+    const fonts = preloads.filter(link => attributes(link, 'as').includes('font'));
+    assert.equal(fonts.length, 1, route);
+    assert.deepEqual(attributes(fonts[0], 'href'), ['/fonts/varela-round-latin.woff2']);
+    assert.deepEqual(attributes(fonts[0], 'type'), ['font/woff2']);
+    assert.match(fonts[0], /\bcrossorigin(?:="anonymous")?(?:\s|>)/);
+    for (const href of attributes(html, 'href').filter(url => url.startsWith('/_astro/') && url.endsWith('.css'))) styles.add(href);
+  }
+  assert.ok(styles.size);
+  const css = (await Promise.all([...styles].map(href => readFile(path.join(root, href), 'utf8')))).join('\n');
+  assert.match(css, /scrollbar-gutter:\s*stable\b/);
+  assert.doesNotMatch(css, /page-fade|@keyframes\s+fade-in/);
+});
+
 test('legacy About resolves to the homepage through the static fallback and exact Netlify redirects', async () => {
   const fallback = pages.get('/about/');
   assert.ok(fallback);
