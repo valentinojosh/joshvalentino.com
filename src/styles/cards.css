@@ -29,8 +29,6 @@
 }
 .ProjectsCard-left img {
   border-radius: 3px;
-  max-width: 300px;
-  max-height: 170px;
   box-shadow: 0.5rem 0.5rem 0.5rem black;
 }
 .ProjectsCard-left-info {

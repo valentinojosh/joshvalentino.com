@@ -103,6 +103,36 @@ test('the GitHub profile snapshot links to the full-size local PNG and preserves
   assert.match(card, /href="https:\/\/github\.com\/valentinojosh"/);
 });
 
+test('project cards expose intrinsic sizes for image reservation and retain native loading', () => {
+  for (const [route, expected] of [['/projects/', 7], ['/experience/', 1]]) {
+    const slots = [...pages.get(route).matchAll(/<div class="project-image" style="([^"]+)">([\s\S]*?)<\/div>/g)];
+    assert.equal(slots.length, expected, route);
+    for (const [, style, content] of slots) {
+      const image = content.match(/<img\b[^>]*>/)?.[0];
+      assert.ok(image, route);
+      const [width] = attributes(image, 'width');
+      const [height] = attributes(image, 'height');
+      assert.match(width, /^[1-9]\d*$/);
+      assert.match(height, /^[1-9]\d*$/);
+      const sizes = style.split(';').map(value => value.replace(/\s+/g, ''));
+      assert.ok(sizes.includes('--project-image-width:' + width + 'px'));
+      assert.ok(sizes.includes('--project-image-ratio:' + width + '/' + height));
+      assert.match(attributes(image, 'loading')[0], /^(eager|lazy)$/);
+      assert.deepEqual(attributes(image, 'decoding'), ['async']);
+      assert.ok(attributes(image, 'alt')[0]);
+    }
+  }
+});
+
+test('the public social preview retains the approved PNG and omits the editable SVG', async () => {
+  const image = 'social/portfolio-default.png';
+  assert.deepEqual(await readFile(path.join(root, image)), await readFile(path.join('public', image)));
+  await assert.rejects(access(path.join(root, 'social/portfolio-default.svg')), { code: 'ENOENT' });
+  for (const route of routes) {
+    assert.ok(pages.get(route).includes('content="https://joshvalentino.com/' + image + '"'), route);
+  }
+});
+
 test('the retired Data-fy demo and recordings are absent from the distribution', async () => {
   const legacy = /datafydemo|(?:base|mobile|error)demo(?:\.[\w-]+)?\.mp4/i;
   for (const file of await readdir(root, { recursive: true })) {

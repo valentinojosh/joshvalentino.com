@@ -16,7 +16,10 @@ const { title, stack, image, imageAlt, imageLoading = 'lazy', links = [], status
 ---
 <article class:list={['ProjectsCard', { 'activity-card': activity }]} id={id} aria-label={title}>
   <div class="ProjectsCard-left">
-    {image && <div class="project-image">
+    {image && <div class="project-image" style={{
+      '--project-image-width': image.width + 'px',
+      '--project-image-ratio': image.width + '/' + image.height,
+    }}>
       {activity ? <a href={image.src} target="_blank" rel="noopener noreferrer" aria-label="Open the full-size static GitHub profile snapshot"><img src={image.src} width={image.width} height={image.height} alt={imageAlt} loading={imageLoading} decoding="async" /></a>
         : <img src={image.src} width={image.width} height={image.height} alt={imageAlt} loading={imageLoading} decoding="async" />}
     </div>}
