@@ -27,10 +27,6 @@
   align-items: center;
   min-width: 330px;
 }
-.ProjectsCard-left img {
-  border-radius: 3px;
-  box-shadow: 0.5rem 0.5rem 0.5rem black;
-}
 .ProjectsCard-left-info {
   display: grid;
   grid-template-columns: 35px 1fr;

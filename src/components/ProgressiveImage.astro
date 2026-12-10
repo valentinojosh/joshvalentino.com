@@ -1,0 +1,25 @@
+---
+import type { ImageMetadata } from 'astro';
+import { previewFor } from '../lib/image-previews';
+
+interface Props {
+  image: ImageMetadata;
+  alt?: string | undefined;
+  class?: string;
+  loading?: 'eager' | 'lazy' | undefined;
+  decoding?: 'async' | 'auto' | undefined;
+}
+
+const { image, alt, class: className, loading, decoding } = Astro.props;
+const preview = await previewFor(image);
+---
+<span
+  class:list={['image-preview-frame', { 'overview-image-frame': className === 'overview-image' }]}
+  style={{
+    '--image-preview': preview ? 'url(' + preview + ')' : undefined,
+    '--overview-image-width': className === 'overview-image' ? image.width + 'px' : undefined,
+    '--overview-image-ratio': className === 'overview-image' ? image.width + '/' + image.height : undefined,
+  }}
+>
+  <img class={className} src={image.src} width={image.width} height={image.height} alt={alt} loading={loading} decoding={decoding} />
+</span>
