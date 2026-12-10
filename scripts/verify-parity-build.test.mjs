@@ -80,14 +80,27 @@ test('every local page, image, script, stylesheet, and video link resolves', asy
   }
 });
 
-test('the contribution snapshot preserves the original asset bytes', async () => {
+test('the GitHub profile snapshot links to the full-size local PNG and preserves its bytes', async () => {
   const projectHtml = pages.get('/projects/');
-  const src = attributes(projectHtml, 'src').find(src => /github\.[^.]+\.png/.test(src));
-  assert.ok(src, 'Historical contribution screenshot');
-  assert.deepEqual(await readFile(path.join(root, src)), await readFile('src/Assets/github.png'));
-  assert.match(projectHtml, /Static full-year GitHub contribution activity screenshot/);
-  assert.doesNotMatch(projectHtml, /Historical full-year snapshot, preserved from the original portfolio/);
-  assert.match(projectHtml, /href="https:\/\/github\.com\/valentinojosh"/);
+  const card = projectHtml.match(/<article\b[^>]*\bid="github"[^>]*>[\s\S]*?<\/article>/)?.[0];
+  assert.ok(card);
+  const image = card.match(/<img\b[^>]*>/)?.[0];
+  assert.ok(image);
+  const [src] = attributes(image, 'src');
+  assert.match(src, /^\/_astro\/github\.[^.]+\.png$/);
+  const png = await readFile('src/Assets/github.png');
+  assert.deepEqual(await readFile(path.join(root, src)), png);
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual(attributes(image, 'width'), [String(png.readUInt32BE(16))]);
+  assert.deepEqual(attributes(image, 'height'), [String(png.readUInt32BE(20))]);
+  assert.match(attributes(image, 'alt')[0], /^GitHub profile of Josh Valentino, showing pinned repositories and the contribution calendar\. Static snapshot captured [A-Z][a-z]+ \d{1,2}, \d{4}\.$/);
+  const fullSize = card.match(/<a\b[^>]*aria-label="Open the full-size static GitHub profile snapshot"[^>]*>/)?.[0];
+  assert.ok(fullSize);
+  assert.deepEqual(attributes(fullSize, 'href'), [src]);
+  assert.deepEqual(attributes(fullSize, 'target'), ['_blank']);
+  assert.deepEqual(attributes(fullSize, 'rel'), ['noopener noreferrer']);
+  assert.doesNotMatch(card, /Historical full-year snapshot, preserved from the original portfolio/);
+  assert.match(card, /href="https:\/\/github\.com\/valentinojosh"/);
 });
 
 test('the retired Data-fy demo and recordings are absent from the distribution', async () => {
