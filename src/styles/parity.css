@@ -52,11 +52,19 @@ main:focus { outline: none; }
 .ProjectsCard-center { background: var(--purple); }
 .ProjectsCard-right { min-width: 0; }
 .ProjectsCard-right-header { margin: 0; line-height: normal; }
-.project-image { line-height: 0; }
-.project-image img { display: block; width: auto; height: auto; margin-inline: auto; }
-.project-image a { display: inline-block; }
+.project-image {
+  /* Apply both desktop caps to the natural ratio before the image response arrives. */
+  width: min(var(--project-image-width), 300px, calc(170px * var(--project-image-ratio)));
+}
+.project-image img {
+  display: block;
+  width: min(100%, var(--project-image-width));
+  height: auto;
+  aspect-ratio: var(--project-image-ratio);
+  margin-inline: auto;
+}
+.project-image a { display: block; }
 :is(#data-fy, #bioai-rf) .project-image { width: min(100%, 330px); }
-:is(#data-fy, #bioai-rf) .project-image img { max-width: 100%; max-height: none; }
 .project-copy p { margin: 1em 0; }
 .project-status { color: var(--light-gray); }
 .project-copy .project-status { font-style: italic; font-size: 13px; }
@@ -79,8 +87,6 @@ main:focus { outline: none; }
   .project-copy p { font-size: 15px; text-align: left; margin: 0 0 15px; }
   .project-copy p:last-child { margin-bottom: 0; }
   .activity-card .project-image { display: block; order: 4; width: 100%; margin: 0 0 15px; }
-  .activity-card .project-image a { width: 100%; }
-  .activity-card .project-image img { max-width: 100%; height: auto; max-height: none; }
   :is(#data-fy, #bioai-rf) .project-image { display: block; order: 4; margin-bottom: 15px; }
   /* Minimum 44px hit areas without increasing the visible original pill. */
   .ProjectsCard-left-buttons-button { position: relative; }
