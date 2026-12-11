@@ -185,12 +185,63 @@ test('visible portfolio images carry small metadata-free previews and retain the
   assert.equal(occurrences.get('/contact/'), 0);
 });
 
-test('the public social preview retains the approved PNG and omits the editable SVG', async () => {
+test('the public social preview is an opaque 1200 × 630 PNG and only the PNG is published', async () => {
   const image = 'social/portfolio-default.png';
-  assert.deepEqual(await readFile(path.join(root, image)), await readFile(path.join('public', image)));
+  const png = await readFile(path.join(root, image));
+  assert.deepEqual(png, await readFile(path.join('public', image)));
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  assert.equal(png[25], 2, 'PNG color type 2 is RGB without an alpha channel');
+  assert.ok(png.length < 5_000_000);
   await assert.rejects(access(path.join(root, 'social/portfolio-default.svg')), { code: 'ENOENT' });
-  for (const route of routes) {
-    assert.ok(pages.get(route).includes('content="https://joshvalentino.com/' + image + '"'), route);
+});
+
+test('static social tags use the default image and preserve page-specific descriptions', () => {
+  const title = 'Josh Valentino | Portfolio';
+  const description = "Explore Josh Valentino's work in software engineering, data systems, applied AI, and independent computational research.";
+  const socialDescription = 'Engineering, technology and independent computational research.';
+  const origin = 'https://joshvalentino.com';
+  const image = origin + '/social/portfolio-default.png';
+  const imageAlt = 'Josh Valentino — Software, Data Systems, Applied AI, Engineering and Computational Research.';
+
+  for (const route of [...routes, '/404.html']) {
+    const head = pages.get(route).split('</head>', 1)[0];
+    const metaTags = head.match(/<meta\b[^>]*>/g) || [];
+    const meta = (attribute, key) => metaTags
+      .filter(tag => attributes(tag, attribute)[0] === key)
+      .flatMap(tag => attributes(tag, 'content').map(value => value.replace(/&(?:apos|#0*39|#x0*27);/gi, "'")));
+    for (const [key, value] of Object.entries({
+      'og:site_name': 'Josh Valentino',
+      'og:type': route.startsWith('/work/') ? 'article' : 'website',
+      'og:url': origin + route,
+      'og:image': image,
+      'og:image:type': 'image/png',
+      'og:image:width': '1200',
+      'og:image:height': '630',
+      'og:image:alt': imageAlt,
+    })) {
+      assert.deepEqual(meta('property', key), [value], route + ' ' + key);
+    }
+    for (const [key, value] of Object.entries({
+      'twitter:card': 'summary_large_image',
+      'twitter:image': image,
+      'twitter:image:alt': imageAlt,
+    })) {
+      assert.deepEqual(meta('name', key), [value], route + ' ' + key);
+    }
+    const pageTitles = [...head.matchAll(/<title>([^<]*)<\/title>/g)].map(match => match[1]);
+    const search = meta('name', 'description');
+    assert.equal(pageTitles.length, 1, route);
+    assert.equal(search.length, 1, route);
+    assert.deepEqual(meta('property', 'og:title'), pageTitles, route);
+    assert.deepEqual(meta('name', 'twitter:title'), pageTitles, route);
+    assert.deepEqual(meta('property', 'og:description'), route === '/' ? [socialDescription] : search, route);
+    assert.deepEqual(meta('name', 'twitter:description'), route === '/' ? [socialDescription] : search, route);
+    if (route === '/') {
+      assert.deepEqual(pageTitles, [title]);
+      assert.deepEqual(search, [description]);
+      assert.deepEqual(meta('name', 'robots'), []);
+    }
   }
 });
 
@@ -292,12 +343,6 @@ test('the homepage preserves the approved introduction and uses three native nav
   assert.match(home, /<h1\b[^>]*>Josh Valentino<\/h1>/);
   const subtitle = home.match(/<p class="homepage-subtitle"[^>]*>([\s\S]*?)<\/p>/)?.[1];
   assert.equal(subtitle?.replace(/<[^>]+>/g, ''), 'Software · Data Systems · Applied AI');
-  assert.match(home, /<title>Josh Valentino<\/title>/);
-  assert.match(home, /<meta property="og:title" content="Josh Valentino">/);
-  assert.match(home, /<meta name="twitter:title" content="Josh Valentino">/);
-  for (const attribute of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
-    assert.ok(home.includes(`<meta ${attribute} content="Josh Valentino’s work in software, data systems, applied AI, and independent computational research.">`));
-  }
   const introduction = home.match(/<div class="homepage-intro"[^>]*>([\s\S]*?)<\/div>/)?.[1];
   assert.ok(introduction);
   assert.deepEqual([...introduction.matchAll(/<p\b[^>]*>([^<]+)<\/p>/g)].map(match => match[1]), [
