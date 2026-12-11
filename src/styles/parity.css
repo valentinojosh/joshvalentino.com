@@ -150,6 +150,10 @@ main:focus { outline: none; }
   .ProjectsCard-left-buttons-button::after { content: ''; position: absolute; inset: -12px -5px; }
 }
 
+@media (max-width: 599.95px) {
+  .projects-container > .ProjectsCard { max-width: none; }
+}
+
 /* Extended pages use the original thin border, shadow, and type scale. */
 .text-panel { box-sizing: border-box; max-width: 762px; width: calc(100% - 50px); padding: 30px; margin: 25px auto; text-align: left; border: 1px solid var(--white-almost); border-radius: 5px; box-shadow: 10px 10px 20px black; }
 .text-panel h1, .text-panel h2 { font-family: var(--font-mono); text-shadow: 0.5rem 0.5rem 0.5rem black; }
