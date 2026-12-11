@@ -10,17 +10,24 @@ interface Props {
   noindex?: boolean;
 }
 
+const defaultImagePath = '/social/portfolio-default.png';
 const {
   title = site.title,
-  description = site.description,
+  description: pageDescription,
   canonicalPath = Astro.url.pathname,
-  imagePath = '/social/portfolio-default.png',
+  imagePath = defaultImagePath,
   type = 'website',
   noindex = false,
 } = Astro.props;
 
+const description = pageDescription ?? site.description;
+const socialDescription = pageDescription ?? site.socialDescription;
 const canonical = new URL(canonicalPath, site.url);
 const socialImage = new URL(imagePath, site.url);
+const usesDefaultImage = imagePath === defaultImagePath;
+const imageAlt = usesDefaultImage
+  ? 'Josh Valentino — Software, Data Systems, Applied AI, Engineering and Computational Research.'
+  : 'Josh Valentino — software, systems, and application engineering';
 ---
 
 <meta charset="utf-8" />
@@ -41,15 +48,16 @@ const socialImage = new URL(imagePath, site.url);
 <meta property="og:site_name" content={site.name} />
 <meta property="og:type" content={type} />
 <meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
+<meta property="og:description" content={socialDescription} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={socialImage} />
+{usesDefaultImage && <meta property="og:image:type" content="image/png" />}
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Josh Valentino — software, systems, and application engineering" />
+<meta property="og:image:alt" content={imageAlt} />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
-<meta name="twitter:description" content={description} />
+<meta name="twitter:description" content={socialDescription} />
 <meta name="twitter:image" content={socialImage} />
-<meta name="twitter:image:alt" content="Josh Valentino — software, systems, and application engineering" />
+<meta name="twitter:image:alt" content={imageAlt} />
